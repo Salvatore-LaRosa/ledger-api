@@ -29,6 +29,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // API documentation is public; set OPENAPI_ENABLED=false to switch it off entirely
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/transactions/*/reversal").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/orders/*/consolidate").hasRole("ADMIN")
                         .anyRequest().authenticated())
