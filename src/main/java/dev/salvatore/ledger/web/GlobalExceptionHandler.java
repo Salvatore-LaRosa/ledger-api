@@ -9,6 +9,8 @@ import dev.salvatore.ledger.domain.exception.OrderNotFoundException;
 import dev.salvatore.ledger.domain.exception.ReversalNotAllowedException;
 import dev.salvatore.ledger.domain.exception.TransactionNotFoundException;
 import dev.salvatore.ledger.domain.exception.UnsupportedCurrencyException;
+import dev.salvatore.ledger.domain.exception.InvalidCredentialsException;
+import dev.salvatore.ledger.domain.exception.UsernameAlreadyTakenException;
 import dev.salvatore.ledger.domain.order.IllegalOrderTransitionException;
 import java.net.URI;
 import java.util.Comparator;
@@ -105,6 +107,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail idempotencyKeyReused(IdempotencyKeyReusedException ex) {
         return problem(HttpStatus.UNPROCESSABLE_CONTENT, "idempotency-key-reused", "Idempotency key reused",
                 "This Idempotency-Key was already used with a different request payload.");
+    }
+
+    // 401: the only application-level 401 is a failed login; missing or bad tokens are answered by the security filter
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail invalidCredentials(InvalidCredentialsException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "invalid-credentials", "Invalid credentials",
+                "Username or password is incorrect.");
+    }
+
+    @ExceptionHandler(UsernameAlreadyTakenException.class)
+    public ProblemDetail usernameAlreadyTaken(UsernameAlreadyTakenException ex) {
+        return problem(HttpStatus.CONFLICT, "username-already-taken", "Username already taken",
+                "This username is already registered.");
     }
 
     // 400

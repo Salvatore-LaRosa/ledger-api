@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @WebMvcTest(PaymentController.class)
+@AuthenticatedAsUser
 class PaymentControllerTest {
 
     private static final UUID SOURCE = UUID.randomUUID();

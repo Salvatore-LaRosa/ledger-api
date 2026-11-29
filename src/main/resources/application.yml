@@ -15,3 +15,9 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+
+app:
+  jwt:
+    # No default on purpose: the application refuses to start without a secret of at least 32 bytes.
+    secret: ${JWT_SECRET:}
+    ttl: 1h

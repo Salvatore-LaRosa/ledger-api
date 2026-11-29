@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AccountServiceTest {
 
     private static final Currency EUR = Currency.getInstance("EUR");
+    private static final UUID OWNER = UUID.randomUUID();
 
     @Mock
     private AccountRepository accountRepository;
@@ -35,7 +36,7 @@ class AccountServiceTest {
     void openSavesAZeroBalanceAccount() {
         when(accountRepository.save(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        accountService.open("Alice", AccountType.CUSTOMER, EUR);
+        accountService.open("Alice", AccountType.CUSTOMER, EUR, OWNER);
 
         ArgumentCaptor<Account> saved = ArgumentCaptor.forClass(Account.class);
         verify(accountRepository).save(saved.capture());
@@ -43,6 +44,7 @@ class AccountServiceTest {
         assertThat(saved.getValue().getType()).isEqualTo(AccountType.CUSTOMER);
         assertThat(saved.getValue().getCurrency()).isEqualTo(EUR);
         assertThat(saved.getValue().getBalance()).isZero();
+        assertThat(saved.getValue().getOwnerId()).isEqualTo(OWNER);
     }
 
     @Test

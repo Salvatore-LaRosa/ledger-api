@@ -18,10 +18,10 @@ public class AccountService {
         this.accountRepository = accountRepository;
     }
 
-    /** Opens a new account with a zero balance. Which types may be opened is decided at the API boundary. */
+    /** Opens a new account owned by the given user, with a zero balance. Which types may be opened is decided at the API boundary. */
     @Transactional
-    public Account open(String name, AccountType type, Currency currency) {
-        return accountRepository.save(Account.open(name, type, currency));
+    public Account open(String name, AccountType type, Currency currency, UUID ownerId) {
+        return accountRepository.save(Account.open(name, type, currency, ownerId));
     }
 
     @Transactional(readOnly = true)

@@ -32,6 +32,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(OrderController.class)
+@AuthenticatedAsUser
 class OrderControllerTest {
 
     private static final Currency EUR = Currency.getInstance("EUR");

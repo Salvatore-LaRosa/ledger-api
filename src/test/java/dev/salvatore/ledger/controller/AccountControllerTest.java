@@ -29,6 +29,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(AccountController.class)
+@AuthenticatedAsUser
 class AccountControllerTest {
 
     private static final Currency EUR = Currency.getInstance("EUR");
@@ -53,7 +54,7 @@ class AccountControllerTest {
     @Test
     void createReturns201WithLocationAndBody() throws Exception {
         UUID id = UUID.randomUUID();
-        when(accountService.open("Alice", AccountType.CUSTOMER, EUR))
+        when(accountService.open("Alice", AccountType.CUSTOMER, EUR, UUID.fromString(TestUsers.USER_ID)))
                 .thenAnswer(inv -> account(id, "Alice", AccountType.CUSTOMER, 0));
 
         mockMvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
