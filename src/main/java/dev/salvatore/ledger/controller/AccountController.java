@@ -3,6 +3,8 @@ package dev.salvatore.ledger.controller;
 import dev.salvatore.ledger.domain.account.Account;
 import dev.salvatore.ledger.dto.AccountResponse;
 import dev.salvatore.ledger.dto.CreateAccountRequest;
+import dev.salvatore.ledger.security.CurrentUser;
+import dev.salvatore.ledger.service.AccessPolicy;
 import dev.salvatore.ledger.service.AccountService;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -21,16 +23,18 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class AccountController {
 
     private final AccountService accountService;
+    private final AccessPolicy accessPolicy;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, AccessPolicy accessPolicy) {
         this.accountService = accountService;
+        this.accessPolicy = accessPolicy;
     }
 
     /** The new account is owned by the authenticated user: the token subject is the user id. */
     @PostMapping
     public ResponseEntity<AccountResponse> create(@Valid @RequestBody CreateAccountRequest request,
                                                   Authentication authentication) {
-        UUID ownerId = UUID.fromString(authentication.getName());
+        UUID ownerId = CurrentUser.from(authentication).id();
         Account account = accountService.open(
                 request.name(), request.type().toAccountType(), request.parsedCurrency(), ownerId);
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -39,7 +43,8 @@ public class AccountController {
     }
 
     @GetMapping("/{accountId}")
-    public AccountResponse get(@PathVariable UUID accountId) {
+    public AccountResponse get(@PathVariable UUID accountId, Authentication authentication) {
+        accessPolicy.requireAccountAccess(accountId, CurrentUser.from(authentication));
         return AccountResponse.from(accountService.get(accountId));
     }
 }

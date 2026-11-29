@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import dev.salvatore.ledger.service.AccessPolicy;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -41,6 +43,9 @@ class OrderControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private AccessPolicy accessPolicy;
 
     @MockitoBean
     private OrderService orderService;
@@ -197,7 +202,7 @@ class OrderControllerTest {
         UUID id = UUID.randomUUID();
         when(orderService.consolidate(id)).thenAnswer(inv -> order(id, OrderStatus.CONSOLIDATED));
 
-        mockMvc.perform(post("/api/v1/orders/{id}/consolidate", id))
+        mockMvc.perform(post("/api/v1/orders/{id}/consolidate", id).with(user("boss").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONSOLIDATED"));
     }
