@@ -23,6 +23,9 @@ import dev.salvatore.ledger.domain.exception.InsufficientFundsException;
  * There are deliberately no setters. The balance changes only through {@link #debit} and
  * {@link #credit}, which must be called inside a transaction that also writes the matching
  * ledger entries.
+ * <p>
+ * Customer and merchant accounts may have an owner (a user id, kept as a plain id like the
+ * other cross-aggregate references); system accounts never do.
  */
 @Entity
 @Table(name = "accounts")
@@ -45,6 +48,9 @@ public class Account {
     @Column(nullable = false)
     private long balance;
 
+    @Column(name = "owner_id", updatable = false)
+    private UUID ownerId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -52,21 +58,33 @@ public class Account {
     protected Account() {
     }
 
-    private Account(String name, AccountType type, Currency currency) {
+    private Account(String name, AccountType type, Currency currency, UUID ownerId) {
         this.name = name;
         this.type = type;
         this.currency = currency;
         this.balance = 0L;
+        this.ownerId = ownerId;
         this.createdAt = Instant.now();
     }
 
     /**
-     * Opens a new account with a zero balance.
+     * Opens a new account without an owner and with a zero balance.
      *
      * @throws IllegalArgumentException if the name is blank
      * @throws NullPointerException     if name, type or currency is null
      */
     public static Account open(String name, AccountType type, Currency currency) {
+        return open(name, type, currency, null);
+    }
+
+    /**
+     * Opens a new account with a zero balance.
+     *
+     * @param ownerId the owning user, or null; only CUSTOMER and MERCHANT accounts can have one
+     * @throws IllegalArgumentException if the name is blank or a system account is given an owner
+     * @throws NullPointerException     if name, type or currency is null
+     */
+    public static Account open(String name, AccountType type, Currency currency, UUID ownerId) {
         Objects.requireNonNull(name, "name must not be null");
         Objects.requireNonNull(type, "type must not be null");
         Objects.requireNonNull(currency, "currency must not be null");
@@ -74,7 +92,10 @@ public class Account {
         if (stripped.isEmpty()) {
             throw new IllegalArgumentException("name must not be blank");
         }
-        return new Account(stripped, type, currency);
+        if (ownerId != null && type != AccountType.CUSTOMER && type != AccountType.MERCHANT) {
+            throw new IllegalArgumentException("only CUSTOMER and MERCHANT accounts can have an owner");
+        }
+        return new Account(stripped, type, currency, ownerId);
     }
 
     /**
@@ -131,6 +152,10 @@ public class Account {
 
     public long getBalance() {
         return balance;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
     }
 
     public Instant getCreatedAt() {

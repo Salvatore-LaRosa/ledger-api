@@ -30,4 +30,11 @@ public interface AccountRepository extends JpaRepository<Account, UUID> {
     @Query("select a.id from Account a where a.type = :type and a.currency = :currency")
     Optional<UUID> findIdByTypeAndCurrency(@Param("type") AccountType type,
                                            @Param("currency") Currency currency);
+
+    /**
+     * Owner of an account, as a scalar projection (no entity, no balance, no lock). Empty both when the
+     * account does not exist and when it has no owner (system accounts): callers treat the two the same way.
+     */
+    @Query("select a.ownerId from Account a where a.id = :id")
+    Optional<UUID> findOwnerIdById(@Param("id") UUID id);
 }
