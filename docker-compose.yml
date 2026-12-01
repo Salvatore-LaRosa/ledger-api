@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${DB_USER:-ledger}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-ledger}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - ledger-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -14,6 +14,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The demo stack runs with the "dev" profile (demo data). Never do this in production.
+      SPRING_PROFILES_ACTIVE: ${APP_PROFILE:-dev}
+      DB_URL: jdbc:postgresql://db:5432/ledger
+      DB_USER: ${DB_USER:-ledger}
+      DB_PASSWORD: ${DB_PASSWORD:-ledger}
+      # No default on purpose: the app refuses to start without a secret (see .env.example).
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - "8080:8080"
 
 volumes:
   ledger-pgdata:

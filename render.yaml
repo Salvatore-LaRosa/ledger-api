@@ -1,0 +1,35 @@
+# Render Blueprint: one free Docker web service. The database lives on Neon (see README).
+services:
+  - type: web
+    name: ledger-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Deploy only when the CI checks of the linked branch pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Demo instance: the "dev" profile loads the public demo data (admin, alice, bob).
+      # The credentials are public on purpose; the database holds no real data.
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev
+      - key: PORT
+        value: "8080"
+      - key: SERVER_PORT
+        value: "8080"
+      # Secrets and connection details are entered in the Render dashboard, never committed.
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Render generates a random base64 value of 256 bits (well above the 32-byte minimum).
+      - key: JWT_SECRET
+        generateValue: true
+      # Tuned for 512 MB of RAM and a shared CPU.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
