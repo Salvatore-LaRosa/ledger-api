@@ -70,5 +70,10 @@ api POST "/api/v1/orders/$ORDER/confirm" "$BOB"
 api POST "/api/v1/orders/$ORDER/consolidate" "$ADMIN"
 
 echo
-echo "== Alice's account after both operations"
+echo "== 3. Bob sends the money back to Alice, so repeated runs leave the demo balances unchanged"
+BACK="{\"sourceAccountId\":\"$BOB_ACC\",\"destinationAccountId\":\"$ALICE_ACC\",\"amountMinor\":3500}"
+api POST /api/v1/payments "$BOB" "$BACK" "demo-back-$KEY"
+
+echo
+echo echo "== Alice's account after the whole session"
 api GET "/api/v1/accounts/$ALICE_ACC" "$ALICE"
