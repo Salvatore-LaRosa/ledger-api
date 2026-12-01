@@ -50,43 +50,31 @@ demo data as above. If port 5432 is taken on your machine, add `DB_PORT=5433` to
 
 ### Example session
 
+`docs/example-session.sh` logs in as the three demo users, runs an idempotent payment and a
+complete order lifecycle, and prints every response with its HTTP status. Against the live demo:
+
 ```bash
-BASE=https://ledger-api-n9xk.onrender.com   # or http://localhost:8080
-ALICE_ACC=a0000000-0000-4000-8000-000000000001
-BOB_ACC=a0000000-0000-4000-8000-000000000002
+bash docs/example-session.sh
+```
 
-login() {
-  curl -s -X POST "$BASE/api/v1/auth/login" -H 'Content-Type: application/json' \
-    -d "{\"username\":\"$1\",\"password\":\"demo-password\"}" \
-    | sed -E 's/.*"accessToken":"([^"]+)".*/\1/'
-}
-ALICE=$(login alice); BOB=$(login bob); ADMIN=$(login admin)
+Against your local instance:
 
-# 1. Idempotent payment: Alice pays Bob 10.00 EUR. The second call has the same key,
-#    so it answers 200 with "replayed":true and moves no money.
-KEY="demo-$(date +%s)"
-for i in 1 2; do
-  curl -s -X POST "$BASE/api/v1/payments" \
-    -H "Authorization: Bearer $ALICE" -H "Idempotency-Key: $KEY" \
-    -H 'Content-Type: application/json' \
-    -d "{\"sourceAccountId\":\"$ALICE_ACC\",\"destinationAccountId\":\"$BOB_ACC\",\"amountMinor\":1000}"; echo
-done
+```bash
+BASE=http://localhost:8080 bash docs/example-session.sh
+```
 
-# 2. Order lifecycle: CREATED -> PAID -> CONFIRMED -> CONSOLIDATED
-ORDER=$(curl -s -X POST "$BASE/api/v1/orders" \
-  -H "Authorization: Bearer $ALICE" -H 'Content-Type: application/json' \
-  -d "{\"buyerAccountId\":\"$ALICE_ACC\",\"merchantAccountId\":\"$BOB_ACC\",\"amountMinor\":2500,\"currency\":\"EUR\"}" \
-  | sed -E 's/.*"id":"([^"]+)".*/\1/')
-curl -s -X POST "$BASE/api/v1/orders/$ORDER/pay"         -H "Authorization: Bearer $ALICE"; echo
-curl -s -X POST "$BASE/api/v1/orders/$ORDER/confirm"     -H "Authorization: Bearer $BOB";   echo
-curl -s -X POST "$BASE/api/v1/orders/$ORDER/consolidate" -H "Authorization: Bearer $ADMIN"; echo
-curl -s "$BASE/api/v1/accounts/$ALICE_ACC" -H "Authorization: Bearer $ALICE"; echo
+If the demo is asleep, the script waits for it (up to about two minutes). To call the API by hand,
+log in first and send the `accessToken` as `Authorization: Bearer <token>`:
+
+```bash
+curl -s -X POST https://ledger-api-n9xk.onrender.com/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","password":"demo-password"}'
 ```
 
 Amounts are in minor units: `2500` means 25.00 EUR. Errors are returned as RFC 7807
 `application/problem+json`. If a payment answers `insufficient-funds` on the public demo, other
 visitors have spent Alice's money: run the project locally to start from a clean state.
-
 ## How an order moves money
 
 | Transition                    | Who             | Ledger effect                                      |
