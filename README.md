@@ -51,7 +51,8 @@ demo data as above. If port 5432 is taken on your machine, add `DB_PORT=5433` to
 ### Example session
 
 `docs/example-session.sh` logs in as the three demo users, runs an idempotent payment and a
-complete order lifecycle, and prints every response with its HTTP status. Against the live demo:
+complete order lifecycle, sends the money back so the demo balances stay unchanged, and prints
+every response with its HTTP status. Against the live demo:
 
 ```bash
 bash docs/example-session.sh
