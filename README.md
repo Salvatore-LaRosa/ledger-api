@@ -137,3 +137,7 @@ This is a portfolio project, not a payment system. On purpose, or because of the
 - No lock timeout is configured and there is no health endpoint (no Actuator).
 - The live demo uses the `dev` profile on purpose, to have public demo data. Never do that with
   real data.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
